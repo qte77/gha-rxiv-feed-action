@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Re-pinned the qte77/.github reusable workflows (`bump-version.yml`, `publish-release.yml`, `tag-release.yml`) from v0.1.2 to the v0.1.3 tag commit: the bump fails when the base branch moved after its checkout (qte77/.github#82), and Release notes drop a trailing `---` separator (qte77/.github#84)
 - Release workflows (`bump-version`, `publish-release`, `tag-release`) pinned to `qte77/.github` v0.1.2
   in tag form (`@aeef158f…  # v0.1.2`) so Dependabot can follow qte77/.github releases
   (qte77/.github#44 pilot; #255, #262, #265). `bump-version` moved from a `main` pin to the tag; its
