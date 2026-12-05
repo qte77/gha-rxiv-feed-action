@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** the arXiv CSV header renames `Published`→`Date` (now the first 10 characters; `Updated` keeps the full timestamp), `ID`→`DOI` and `Categories`→`Category`, matching bioRxiv/medRxiv. Column order, count and the `(3, 4)` dedup indices are unchanged. The committed `data/arxiv` CSVs in the 9-col and 7-col families are migrated by `scripts/migrate_csv_schema.py` (`rename_arxiv_columns`); the 6 legacy 2024 files are left as they are (#107)
 - Re-pinned the qte77/.github reusable workflows (`bump-version.yml`, `publish-release.yml`, `tag-release.yml`) from v0.1.2 to the v0.1.3 tag commit: the bump fails when the base branch moved after its checkout (qte77/.github#82), and Release notes drop a trailing `---` separator (qte77/.github#84)
 - Release workflows (`bump-version`, `publish-release`, `tag-release`) pinned to `qte77/.github` v0.1.2
   in tag form (`@aeef158f…  # v0.1.2`) so Dependabot can follow qte77/.github releases
