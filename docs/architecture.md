@@ -80,7 +80,7 @@ How a single weekly run flows from cron trigger to merged data PR.
   cheap; all side-effects live inside `main()` or `_run_*`. Same for
   `src/fetchers/*` — pure parsers, network in `common.py` only.
 - **Dedup key column indices are stable** across schema growth:
-  bioRxiv `(2, 3) = (DOI, Version)`; arXiv `(3, 4) = (ID, Version)`.
+  bioRxiv `(2, 3) = (DOI, Version)`; arXiv `(3, 4) = (DOI, Version)`.
   Schema columns are always *appended* — never reordered.
 - **Outbound HTTP is allowlisted.** `_ALLOWED_HOSTS` in
   `src/fetchers/common.py` is the choke point; new fetchers extend it.
