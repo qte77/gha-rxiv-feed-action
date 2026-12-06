@@ -162,6 +162,20 @@ def test_parsed_output_includes_categories_authors_abstract():
     assert row[8] == "A novel approach."
 
 
+def test_parsed_output_date_column_is_date_only():
+    """Column 0 (`Date`) is the date part of `published`; `Updated` keeps the timestamp."""
+    entry = _make_entry("2603.00002", "2026-03-23T17:00:00Z", [{"term": "cs.CV"}])
+    mock_parsed = MagicMock()
+    mock_parsed.entries = [entry]
+
+    with patch("src.fetchers.arxiv.parse", return_value=mock_parsed):
+        result = get_parsed_output(b"mock")
+
+    row = result[next(iter(result))][0]
+    assert row[0] == "2026-03-23"
+    assert row[2] == "2026-03-23T17:00:00Z"
+
+
 def test_parsed_output_preserves_title_verbatim_without_wrapping_quotes():
     """The row's Title column is the raw title with newlines collapsed —
     NOT wrapped in literal single quotes, and apostrophes are preserved.

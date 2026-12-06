@@ -34,13 +34,13 @@ from src.validation import validate_env
 
 _BIORXIV_HEADER = ["Date", "ISOWeek", "DOI", "Version", "Category", "Title", "Authors", "Abstract"]
 _ARXIV_HEADER = [
-    "Published",
+    "Date",
     "ISOWeek",
     "Updated",
-    "ID",
+    "DOI",
     "Version",
     "Title",
-    "Categories",
+    "Category",
     "Authors",
     "Abstract",
 ]

@@ -75,17 +75,18 @@ def test_migrate_upgrades_arxiv_2026_schema_but_skips_legacy_2024(tmp_path):
 
     cur_rows = _read_csv(cur)
     expected_cur_header = [
-        "Published",
+        "Date",
         "ISOWeek",
         "Updated",
-        "ID",
+        "DOI",
         "Version",
         "Title",
-        "Categories",
+        "Category",
         "Authors",
         "Abstract",
     ]
     assert cur_rows[0] == expected_cur_header
+    assert cur_rows[1][0] == "2026-03-23"
     assert cur_rows[1][-2:] == ["", ""]
 
     legacy_rows = _read_csv(legacy)
@@ -122,3 +123,70 @@ def test_migrate_ignores_non_year_dirs_and_unknown_servers(tmp_path):
     mod = _load_script()
     upgraded = mod.main(str(tmp_path))
     assert upgraded == 0
+
+
+def test_migrate_renames_current_arxiv_columns_and_truncates_date(tmp_path):
+    """A 9-col file with the old names gets Date/DOI/Category; Date is the first
+    10 characters of Published and every other cell is untouched (#107)."""
+    path = tmp_path / "arxiv" / "2026" / "21.csv"
+    old = [
+        "Published",
+        "ISOWeek",
+        "Updated",
+        "ID",
+        "Version",
+        "Title",
+        "Categories",
+        "Authors",
+        "Abstract",
+    ]
+    row = [
+        "2026-05-21T17:59:59Z",
+        "21",
+        "2026-05-22T01:00:00Z",
+        "2605.00001",
+        "1",
+        "A, B",
+        "cs.CV;cs.LG",
+        "X;Y",
+        "abs",
+    ]
+    _write_csv(path, old, [row])
+    mod = _load_script()
+    assert mod.main(str(tmp_path)) == 1
+    rows = _read_csv(path)
+    assert rows[0] == [
+        "Date",
+        "ISOWeek",
+        "Updated",
+        "DOI",
+        "Version",
+        "Title",
+        "Category",
+        "Authors",
+        "Abstract",
+    ]
+    assert rows[1] == ["2026-05-21", *row[1:]]
+
+
+def test_migrate_arxiv_rename_is_idempotent(tmp_path):
+    path = tmp_path / "arxiv" / "2026" / "21.csv"
+    old = [
+        "Published",
+        "ISOWeek",
+        "Updated",
+        "ID",
+        "Version",
+        "Title",
+        "Categories",
+        "Authors",
+        "Abstract",
+    ]
+    _write_csv(
+        path, old, [["2026-05-21T17:59:59Z", "21", "u", "2605.00001", "1", "T", "cs.CV", "X", "a"]]
+    )
+    mod = _load_script()
+    mod.main(str(tmp_path))
+    snapshot = path.read_bytes()
+    assert mod.main(str(tmp_path)) == 0
+    assert path.read_bytes() == snapshot
