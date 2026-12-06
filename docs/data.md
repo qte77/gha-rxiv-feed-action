@@ -24,8 +24,9 @@ the validator boundary. Extend `_ALLOWED_HOSTS` in
 `data/<server>/weekly.svg` — papers-per-ISO-week bar chart (last 26 weeks),
 re-rendered by `scripts/weekly_svg.sh` after each fetch; follows the
 viewer's light/dark theme via `prefers-color-scheme`.
-The action appends new rows on each run and dedupes by
-`(DOI, Version)` for bioRxiv/medRxiv/psyArXiv/SocArxiv or `(ID, Version)` for arXiv.
+The action appends new rows on each run and dedupes by `(DOI, Version)` on every
+server. For arXiv, `DOI` holds the arXiv ID without its version (the column was `ID`
+before #107).
 For psyArXiv and SocArxiv, `DOI` falls back to the unversioned OSF GUID when a
 preprint has no DOI.
 

@@ -20,7 +20,7 @@
 
 - Fetches new papers from the selected `SERVER` (arXiv by default; bioRxiv, medRxiv, psyArXiv or SocArxiv on request)
 - Filters by arXiv `TOPICS` or bioRxiv/medRxiv/psyArXiv/SocArxiv `CATEGORIES`
-- Writes one CSV per ISO week to `./data/<server>/<year>/<isoweek>.csv`, deduped by `(ID|DOI, Version)`
+- Writes one CSV per ISO week to `./data/<server>/<year>/<isoweek>.csv`, deduped by `(DOI, Version)`
 - Carries title, authors, and abstract on every row; optional Semantic Scholar citation counts for arXiv, bioRxiv and medRxiv
 - Backfills any historic window via `DATE_FROM`/`DATE_TO`
 - Opens a PR with the updated data and squash-merges it once the base branch's required checks pass
