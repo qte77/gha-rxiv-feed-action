@@ -14,31 +14,32 @@
 <line class="axis" x1="48" y1="208" x2="704" y2="208"/>
 <text class="txt muted" x="42" y="40" text-anchor="end">7</text>
 <text class="txt muted" x="42" y="212" text-anchor="end">0</text>
-<rect class="bar" x="49.0" y="134.3" width="24.2" height="73.7"><title>2026-W13: 3 papers</title></rect>
-<rect class="bar" x="75.2" y="158.9" width="24.2" height="49.1"><title>2026-W14: 2 papers</title></rect>
-<rect class="bar" x="101.5" y="85.1" width="24.2" height="122.9"><title>2026-W15: 5 papers</title></rect>
-<rect class="bar" x="127.7" y="36.0" width="24.2" height="172.0"><title>2026-W16: 7 papers</title></rect>
-<rect class="bar" x="154.0" y="183.4" width="24.2" height="24.6"><title>2026-W17: 1 papers</title></rect>
-<rect class="bar" x="180.2" y="183.4" width="24.2" height="24.6"><title>2026-W18: 1 papers</title></rect>
-<rect class="bar" x="206.4" y="183.4" width="24.2" height="24.6"><title>2026-W19: 1 papers</title></rect>
-<rect class="bar" x="232.7" y="158.9" width="24.2" height="49.1"><title>2026-W20: 2 papers</title></rect>
-<rect class="bar" x="258.9" y="158.9" width="24.2" height="49.1"><title>2026-W21: 2 papers</title></rect>
-<rect class="bar" x="285.2" y="183.4" width="24.2" height="24.6"><title>2026-W22: 1 papers</title></rect>
-<rect class="bar" x="311.4" y="134.3" width="24.2" height="73.7"><title>2026-W23: 3 papers</title></rect>
-<rect class="bar" x="337.6" y="183.4" width="24.2" height="24.6"><title>2026-W24: 1 papers</title></rect>
-<rect class="bar" x="363.9" y="158.9" width="24.2" height="49.1"><title>2026-W27: 2 papers</title></rect>
-<rect class="bar" x="390.1" y="183.4" width="24.2" height="24.6"><title>2026-W29: 1 papers</title></rect>
-<rect class="bar" x="416.4" y="158.9" width="24.2" height="49.1"><title>2026-W30: 2 papers</title></rect>
-<rect class="bar" x="442.6" y="183.4" width="24.2" height="24.6"><title>2026-W31: 1 papers</title></rect>
-<rect class="bar" x="468.8" y="183.4" width="24.2" height="24.6"><title>2026-W34: 1 papers</title></rect>
-<rect class="bar" x="495.1" y="158.9" width="24.2" height="49.1"><title>2026-W35: 2 papers</title></rect>
-<rect class="bar" x="521.3" y="158.9" width="24.2" height="49.1"><title>2026-W41: 2 papers</title></rect>
-<rect class="bar" x="547.6" y="183.4" width="24.2" height="24.6"><title>2026-W42: 1 papers</title></rect>
-<rect class="bar" x="573.8" y="158.9" width="24.2" height="49.1"><title>2026-W45: 2 papers</title></rect>
-<rect class="bar" x="600.0" y="183.4" width="24.2" height="24.6"><title>2026-W46: 1 papers</title></rect>
-<rect class="bar" x="626.3" y="183.4" width="24.2" height="24.6"><title>2026-W47: 1 papers</title></rect>
-<rect class="bar" x="652.5" y="134.3" width="24.2" height="73.7"><title>2026-W48: 3 papers</title></rect>
-<rect class="bar" x="678.8" y="208.0" width="24.2" height="0.0"><title>2026-W49: 0 papers</title></rect>
+<rect class="bar" x="49.0" y="134.3" width="23.2" height="73.7"><title>2026-W13: 3 papers</title></rect>
+<rect class="bar" x="74.2" y="158.9" width="23.2" height="49.1"><title>2026-W14: 2 papers</title></rect>
+<rect class="bar" x="99.5" y="85.1" width="23.2" height="122.9"><title>2026-W15: 5 papers</title></rect>
+<rect class="bar" x="124.7" y="36.0" width="23.2" height="172.0"><title>2026-W16: 7 papers</title></rect>
+<rect class="bar" x="149.9" y="183.4" width="23.2" height="24.6"><title>2026-W17: 1 papers</title></rect>
+<rect class="bar" x="175.2" y="183.4" width="23.2" height="24.6"><title>2026-W18: 1 papers</title></rect>
+<rect class="bar" x="200.4" y="183.4" width="23.2" height="24.6"><title>2026-W19: 1 papers</title></rect>
+<rect class="bar" x="225.6" y="158.9" width="23.2" height="49.1"><title>2026-W20: 2 papers</title></rect>
+<rect class="bar" x="250.8" y="158.9" width="23.2" height="49.1"><title>2026-W21: 2 papers</title></rect>
+<rect class="bar" x="276.1" y="183.4" width="23.2" height="24.6"><title>2026-W22: 1 papers</title></rect>
+<rect class="bar" x="301.3" y="134.3" width="23.2" height="73.7"><title>2026-W23: 3 papers</title></rect>
+<rect class="bar" x="326.5" y="183.4" width="23.2" height="24.6"><title>2026-W24: 1 papers</title></rect>
+<rect class="bar" x="351.8" y="158.9" width="23.2" height="49.1"><title>2026-W27: 2 papers</title></rect>
+<rect class="bar" x="377.0" y="183.4" width="23.2" height="24.6"><title>2026-W29: 1 papers</title></rect>
+<rect class="bar" x="402.2" y="158.9" width="23.2" height="49.1"><title>2026-W30: 2 papers</title></rect>
+<rect class="bar" x="427.5" y="183.4" width="23.2" height="24.6"><title>2026-W31: 1 papers</title></rect>
+<rect class="bar" x="452.7" y="183.4" width="23.2" height="24.6"><title>2026-W34: 1 papers</title></rect>
+<rect class="bar" x="477.9" y="158.9" width="23.2" height="49.1"><title>2026-W35: 2 papers</title></rect>
+<rect class="bar" x="503.2" y="158.9" width="23.2" height="49.1"><title>2026-W41: 2 papers</title></rect>
+<rect class="bar" x="528.4" y="183.4" width="23.2" height="24.6"><title>2026-W42: 1 papers</title></rect>
+<rect class="bar" x="553.6" y="158.9" width="23.2" height="49.1"><title>2026-W45: 2 papers</title></rect>
+<rect class="bar" x="578.8" y="183.4" width="23.2" height="24.6"><title>2026-W46: 1 papers</title></rect>
+<rect class="bar" x="604.1" y="183.4" width="23.2" height="24.6"><title>2026-W47: 1 papers</title></rect>
+<rect class="bar" x="629.3" y="134.3" width="23.2" height="73.7"><title>2026-W48: 3 papers</title></rect>
+<rect class="bar" x="654.5" y="208.0" width="23.2" height="0.0"><title>2026-W49: 0 papers</title></rect>
+<rect class="bar" x="679.8" y="208.0" width="23.2" height="0.0"><title>2026-W50: 0 papers</title></rect>
 <text class="txt muted" x="48" y="230">2026-W13</text>
-<text class="txt muted" x="704" y="230" text-anchor="end">2026-W49</text>
+<text class="txt muted" x="704" y="230" text-anchor="end">2026-W50</text>
 </svg>
