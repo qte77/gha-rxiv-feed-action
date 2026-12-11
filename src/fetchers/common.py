@@ -88,7 +88,7 @@ def _load_existing_ids(out_file: str, dedup_cols: tuple[int, int] = (2, 3)) -> s
     ``dedup_cols`` is a 2-tuple of column indices into each CSV row that
     together form the dedup key. Default ``(2, 3)`` matches biorxiv's
     ``[Date, ISOWeek, DOI, Version, ...]`` schema. Arxiv passes ``(3, 4)``
-    for ``[Published, ISOWeek, Updated, ID, Version, ...]``.
+    for ``[Date, ISOWeek, Updated, DOI, Version, ...]``.
     """
     existing: set[tuple[str, str]] = set()
     id_col, ver_col = dedup_cols

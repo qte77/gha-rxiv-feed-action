@@ -44,7 +44,7 @@ def test_main_dispatches_to_biorxiv(monkeypatch):
 
 @pytest.mark.parametrize(
     ("server", "expected_header"),
-    [("arxiv", "Published,ISOWeek,"), ("biorxiv", "Date,ISOWeek,"), ("medrxiv", "Date,ISOWeek,")],
+    [("arxiv", "Date,ISOWeek,"), ("biorxiv", "Date,ISOWeek,"), ("medrxiv", "Date,ISOWeek,")],
 )
 def test_main_seed_only_writes_stub_and_skips_fetch(monkeypatch, tmp_path, server, expected_header):
     """SEED_ONLY=true seeds this week's header-only CSV and never fetches."""

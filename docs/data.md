@@ -24,14 +24,15 @@ the validator boundary. Extend `_ALLOWED_HOSTS` in
 `data/<server>/weekly.svg` — papers-per-ISO-week bar chart (last 26 weeks),
 re-rendered by `scripts/weekly_svg.sh` after each fetch; follows the
 viewer's light/dark theme via `prefers-color-scheme`.
-The action appends new rows on each run and dedupes by
-`(DOI, Version)` for bioRxiv/medRxiv/psyArXiv/SocArxiv or `(ID, Version)` for arXiv.
+The action appends new rows on each run and dedupes by `(DOI, Version)` on every
+server. For arXiv, `DOI` holds the arXiv ID without its version (the column was `ID`
+before #107).
 For psyArXiv and SocArxiv, `DOI` falls back to the unversioned OSF GUID when a
 preprint has no DOI.
 
 Current schemas:
 
-- **arXiv** (9 cols): `Published, ISOWeek, Updated, ID, Version, Title, Categories, Authors, Abstract`
+- **arXiv** (9 cols): `Date, ISOWeek, Updated, DOI, Version, Title, Category, Authors, Abstract`
 - **bioRxiv / medRxiv / psyArXiv / SocArxiv** (8 cols): `Date, ISOWeek, DOI, Version, Category, Title, Authors, Abstract`. For psyArXiv and SocArxiv, `Category` is the `;`-joined top-level OSF subjects (SocArxiv taxonomy unverified, see [categories.md](categories.md#socarxiv-unverified)); `Authors` is empty (contributor lookup not yet implemented); `DOI` falls back to the OSF GUID when no preprint DOI is minted.
 
 With `INCLUDE_CITATIONS=true`, both append `Citations, References, InfluentialCitations`.
@@ -52,5 +53,7 @@ migrated from [`qte77/gha-arxiv-stats-action-legacy`](https://github.com/qte77/g
 this action absorbed its scope (issue #72). The 6 files under
 `data/arxiv/2024/` use a legacy 6-column schema
 (`Published,Weekday,Updated,ID,Version,Title`); 2026 files use the
-7-col schema with `Categories`; new writes use the 9-col schema above.
-Dedup key columns are at the same indices across all three.
+7-col schema; new writes use the 9-col schema above. Files in the 9-col family
+(and the 7-col 2026 files) were renamed from `Published`/`ID`/`Categories` to
+`Date`/`DOI`/`Category` (#107); the 6 legacy 2024 files keep their original
+header. Dedup key columns are at the same indices across all three.

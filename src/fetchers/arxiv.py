@@ -99,8 +99,9 @@ def get_parsed_output(
     """Parse arXiv Atom XML response into rows grouped by (year, ISO week).
 
     Row schema:
-    ``[Published, ISOWeek, Updated, ID, Version, Title, Categories, Authors, Abstract]``.
-    Dedup key is ``(ID, Version)`` at indices ``(3, 4)``.
+    ``[Date, ISOWeek, Updated, DOI, Version, Title, Category, Authors, Abstract]``.
+    ``Date`` is the date part of the published timestamp.
+    Dedup key is ``(DOI, Version)`` at indices ``(3, 4)``.
     """
     out: dict = {}
     parsed = parse(response)
@@ -140,7 +141,7 @@ def get_parsed_output(
         key = (iso.year, iso.week)
         out.setdefault(key, []).append(
             [
-                j["published"],
+                j["published"][:10],
                 iso.week,
                 j["updated"],
                 rawid,
