@@ -251,7 +251,8 @@ def _run_arxiv(
     if error:
         window = _arxiv_window(date_from, date_to, max_age_days)
         raise IncompleteFetchError(
-            f"arXiv papers are missing. Run again with {window} to fetch them. Cause: {error}"
+            f"arXiv papers are missing. Run again with SERVER=arxiv {window} to fetch them. "
+            f"Cause: {error}"
         ) from error
 
 

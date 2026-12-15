@@ -116,7 +116,9 @@ def test_run_arxiv_fails_and_names_the_dates_when_the_probe_fails(tmp_path):
     """A failed probe must not look like a week without papers."""
     from src.app import IncompleteFetchError
 
-    with pytest.raises(IncompleteFetchError, match="DATE_FROM=2026-12-07 DATE_TO=2026-12-13"):
+    with pytest.raises(
+        IncompleteFetchError, match="SERVER=arxiv DATE_FROM=2026-12-07 DATE_TO=2026-12-13"
+    ):
         _run_arxiv_with([RuntimeError("boom")], tmp_path)
 
     assert not list(tmp_path.glob("*/*.csv"))
@@ -131,7 +133,9 @@ def test_run_arxiv_saves_fetched_papers_then_fails_when_a_later_page_fails(tmp_p
         _arxiv_page(2, ("2612.00001v1", "2026-12-08T10:00:00Z")),
         RuntimeError("boom"),
     ]
-    with pytest.raises(IncompleteFetchError, match="DATE_FROM=2026-12-07 DATE_TO=2026-12-13"):
+    with pytest.raises(
+        IncompleteFetchError, match="SERVER=arxiv DATE_FROM=2026-12-07 DATE_TO=2026-12-13"
+    ):
         _run_arxiv_with(responses, tmp_path)
 
     assert "2612.00001" in (tmp_path / "2026" / "50.csv").read_text(encoding="UTF8")
