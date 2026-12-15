@@ -7,6 +7,8 @@ default. All side-effects (env reads, filesystem, network) live inside
 """
 
 import json
+import sys
+from datetime import date, timedelta
 from os import getenv
 
 from src.fetchers.arxiv import (
@@ -46,6 +48,14 @@ _ARXIV_HEADER = [
 ]
 _OSF_SERVERS = frozenset({"psyarxiv", "socarxiv"})
 _ARXIV_CITATIONS_HEADER = ["Citations", "References", "InfluentialCitations"]
+
+# action.yaml commits the saved rows on this code, then fails the job. Not 1 or 2:
+# Python uses those for crashes and usage errors, which must not reach the commit step.
+EXIT_INCOMPLETE = 3
+
+
+class IncompleteFetchError(Exception):
+    """The API failed partway; the rows fetched before that are already written."""
 
 
 def _run_biorxiv(
@@ -148,14 +158,13 @@ def _arxiv_paginate(
     max_pages: int,
     allowed: set,
     effective_max_age: int | None,
-) -> dict:
-    """Paginate arXiv API, return weekly dict of parsed rows."""
+) -> tuple[dict, RuntimeError | None]:
+    """Paginate arXiv API, return (weekly dict of parsed rows, API error if one cut it short)."""
     probe_url = f"{base_url}search_query={search_query}&start=0&max_results=1&sortBy=submittedDate"
     try:
         total = get_total_results(get_api_response(probe_url))
     except RuntimeError as e:
-        print(f"arXiv probe failed, skipping run: {e}")
-        return {}
+        return {}, e
     fetch_limit = min(total, max_pages * page_size)
     print(f"arXiv reports {total} total results. Fetching up to {fetch_limit}.")
 
@@ -169,8 +178,7 @@ def _arxiv_paginate(
         try:
             page = get_api_response(page_url)
         except RuntimeError as e:
-            print(f"API error at start={start}, stopping: {e}")
-            break
+            return out, e
         weekly = get_parsed_output(page, allowed_categories=allowed, max_age_days=effective_max_age)
         if not weekly:
             print(f"No matching papers on page starting at {start}. Stopping.")
@@ -178,7 +186,16 @@ def _arxiv_paginate(
         for key, rows in weekly.items():
             out.setdefault(key, []).extend(rows)
         start += page_size
-    return out
+    return out, None
+
+
+def _arxiv_window(date_from: str, date_to: str, max_age_days: int) -> str:
+    """Name the DATE_FROM/DATE_TO inputs that fetch this run's whole window again."""
+    today = date.today()
+    if date_from:
+        return f"DATE_FROM={date_from} DATE_TO={date_to or today}"
+    # One extra day: a paper counts as N days old until it turns N + 1.
+    return f"DATE_FROM={today - timedelta(days=max_age_days + 1)} DATE_TO={today}"
 
 
 def _run_arxiv(
@@ -192,7 +209,10 @@ def _run_arxiv(
     max_pages: int,
     api_key: str = "",
 ) -> None:
-    """Fetch arXiv stats by topic, optionally enrich with citation counts."""
+    """Fetch arXiv stats by topic, optionally enrich with citation counts.
+
+    Raises ``IncompleteFetchError`` after writing what it has if the API failed.
+    """
     import re
 
     allowed = set(re.findall(r"cat:([a-zA-Z\-]+\.[A-Z]+)", topics))
@@ -208,7 +228,7 @@ def _run_arxiv(
     base_url = "https://export.arxiv.org/api/query?"
     header = _ARXIV_HEADER + (_ARXIV_CITATIONS_HEADER if include_citations else [])
 
-    all_weeks = _arxiv_paginate(
+    all_weeks, error = _arxiv_paginate(
         base_url, search_query, page_size, max_pages, allowed, effective_max_age
     )
 
@@ -228,6 +248,12 @@ def _run_arxiv(
         total_new += len(new_rows)
         print(f"Wrote {year}/week {week}: {len(new_rows)} new papers")
     print(f"Done. {total_new} new papers written.")
+    if error:
+        window = _arxiv_window(date_from, date_to, max_age_days)
+        raise IncompleteFetchError(
+            f"arXiv papers are missing. Run again with SERVER=arxiv {window} to fetch them. "
+            f"Cause: {error}"
+        ) from error
 
 
 _ENV_KEYS = (
@@ -299,5 +325,15 @@ def main() -> None:
         )
 
 
+def cli() -> int:
+    """Run main() and map an incomplete fetch to its own exit code."""
+    try:
+        main()
+    except IncompleteFetchError as e:
+        print(f"::error title=Incomplete fetch::{e}")
+        return EXIT_INCOMPLETE
+    return 0
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(cli())
