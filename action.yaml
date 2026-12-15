@@ -85,6 +85,7 @@ runs:
         enable-cache: true
 
     - name: Fetch and write rxiv feed
+      id: fetch
       shell: bash
       env:
         OUT_DIR: ${{ inputs.OUT_DIR }}
@@ -104,7 +105,14 @@ runs:
         UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/.venv
       run: |
         uv sync --frozen --no-dev --project "${{ github.action_path }}"
-        uv run --project "${{ github.action_path }}" python "${{ github.action_path }}/src/app.py"
+        rc=0
+        uv run --project "${{ github.action_path }}" python "${{ github.action_path }}/src/app.py" || rc=$?
+        # 3 = EXIT_INCOMPLETE in src/app.py: commit the saved rows first, fail in the last step.
+        if [ "$rc" -eq 3 ]; then
+          echo "incomplete=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        exit "$rc"
 
     - name: Render weekly SVG
       shell: bash
@@ -158,3 +166,10 @@ runs:
           -f head="$BRANCH" -f base=main --jq '.number')
         bash "$ACTION_PATH/scripts/merge_data_pr.sh" "$PR_NUM" "chore: update $OUT_DIR"
         gh api "repos/$REPO/git/refs/heads/$BRANCH" -X DELETE || true
+
+    - name: Fail if the fetch was incomplete
+      if: steps.fetch.outputs.incomplete == 'true'
+      shell: bash
+      run: |
+        echo "The fetch was incomplete. The error above names the dates to fetch again."
+        exit 1

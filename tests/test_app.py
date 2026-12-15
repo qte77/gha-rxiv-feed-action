@@ -79,21 +79,93 @@ def test_main_raises_on_invalid_env(monkeypatch):
         main()
 
 
-def test_arxiv_paginate_returns_empty_on_probe_failure():
-    """Probe failure must not crash the run; returns {} so caller no-ops."""
-    from src.app import _arxiv_paginate
+def _arxiv_page(total: int, *papers: tuple[str, str]) -> bytes:
+    """Build an arXiv Atom response from (arxiv_id, published) pairs."""
+    entries = "".join(
+        f"<entry><id>http://arxiv.org/abs/{arxiv_id}</id><title>T {arxiv_id}</title>"
+        f"<published>{published}</published><updated>{published}</updated>"
+        f"<summary>A.</summary><author><name>Smith J</name></author>"
+        f'<category term="cs.AI"/></entry>'
+        for arxiv_id, published in papers
+    )
+    return (
+        '<feed xmlns="http://www.w3.org/2005/Atom" '
+        'xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">'
+        f"<opensearch:totalResults>{total}</opensearch:totalResults>{entries}</feed>"
+    ).encode()
 
-    with patch("src.app.get_api_response", side_effect=RuntimeError("boom")):
-        result = _arxiv_paginate(
-            base_url="https://export.arxiv.org/api/query?",
-            search_query="cat:cs.AI",
-            page_size=100,
-            max_pages=5,
-            allowed={"cs.AI"},
-            effective_max_age=7,
-        )
 
-    assert result == {}
+def _run_arxiv_with(responses: list, out_dir, **overrides) -> None:
+    """Run _run_arxiv against canned API responses, one paper per page."""
+    from src.app import _run_arxiv
+
+    settings = {
+        "topics": "cat:cs.AI",
+        "include_citations": False,
+        "max_age_days": 7,
+        "date_from": "2026-12-07",
+        "date_to": "2026-12-13",
+        "page_size": 1,
+        "max_pages": 5,
+    }
+    with patch("src.app.get_api_response", side_effect=responses):
+        _run_arxiv(out_dir=str(out_dir), **(settings | overrides))
+
+
+def test_run_arxiv_fails_and_names_the_dates_when_the_probe_fails(tmp_path):
+    """A failed probe must not look like a week without papers."""
+    from src.app import IncompleteFetchError
+
+    with pytest.raises(IncompleteFetchError, match="DATE_FROM=2026-12-07 DATE_TO=2026-12-13"):
+        _run_arxiv_with([RuntimeError("boom")], tmp_path)
+
+    assert not list(tmp_path.glob("*/*.csv"))
+
+
+def test_run_arxiv_saves_fetched_papers_then_fails_when_a_later_page_fails(tmp_path):
+    """Rows fetched before the failure are on disk when the error is raised."""
+    from src.app import IncompleteFetchError
+
+    responses = [
+        _arxiv_page(2),
+        _arxiv_page(2, ("2612.00001v1", "2026-12-08T10:00:00Z")),
+        RuntimeError("boom"),
+    ]
+    with pytest.raises(IncompleteFetchError, match="DATE_FROM=2026-12-07 DATE_TO=2026-12-13"):
+        _run_arxiv_with(responses, tmp_path)
+
+    assert "2612.00001" in (tmp_path / "2026" / "50.csv").read_text(encoding="UTF8")
+
+
+def test_run_arxiv_failure_without_dates_names_the_rolling_window(tmp_path):
+    """A scheduled run has no dates; the named window covers MAX_AGE_DAYS in full."""
+    from datetime import date, timedelta
+
+    from src.app import IncompleteFetchError
+
+    today = date.today()
+    # A paper counts as 7 days old until it turns 8, so the window starts 8 days back.
+    expected = f"DATE_FROM={today - timedelta(days=8)} DATE_TO={today}"
+    with pytest.raises(IncompleteFetchError, match=expected):
+        _run_arxiv_with([RuntimeError("boom")], tmp_path, date_from="", date_to="")
+
+
+def test_run_arxiv_ends_cleanly_when_the_remaining_papers_are_too_old(tmp_path):
+    """Reaching papers past MAX_AGE_DAYS is the normal end of a scheduled run."""
+    responses = [_arxiv_page(9), _arxiv_page(9, ("2001.00001v1", "2020-01-01T10:00:00Z"))]
+    _run_arxiv_with(responses, tmp_path, date_from="", date_to="")
+
+
+def test_cli_maps_an_incomplete_fetch_to_its_own_exit_code(capsys):
+    """action.yaml commits the saved rows on this code only, then fails the job."""
+    from src.app import EXIT_INCOMPLETE, IncompleteFetchError, cli
+
+    with patch("src.app.main", side_effect=IncompleteFetchError("refetch these dates")):
+        assert cli() == EXIT_INCOMPLETE
+    assert "::error title=Incomplete fetch::refetch these dates" in capsys.readouterr().out
+
+    with patch("src.app.main"):
+        assert cli() == 0
 
 
 def test_run_biorxiv_stops_gracefully_on_api_error(tmp_path):

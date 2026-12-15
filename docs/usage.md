@@ -100,6 +100,13 @@ Defaults are empty strings, so the scheduled cron behaviour is
 preserved exactly. `server` empty = run all three servers in its matrix
 (arxiv, biorxiv, medrxiv); psyarxiv and socarxiv are not in that matrix.
 
+### When the arXiv API fails
+
+If the arXiv API still fails after its retries, the action commits the papers it
+already fetched and then fails the job. The error names the `DATE_FROM` and
+`DATE_TO` to run again; papers that are already stored are not duplicated. The
+other servers only log an API error and finish green.
+
 ## Inputs
 
 | Name | Required | Default | Description |
