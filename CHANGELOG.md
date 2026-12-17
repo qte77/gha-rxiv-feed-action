@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   schema and parity limits as psyArXiv (`Category` = top-level subjects, `Authors`
   empty, no per-row N+1 lookup, no `OSF_TOKEN`). Not added to the scheduled workflow
   matrix. `action.yaml` and the README/docs list the new server (#99).
+- `docs/categories.md` lists the three top-level SocArxiv subjects, read from the OSF
+  taxonomy; the section is no longer marked unverified.
 
 ### Changed
 
