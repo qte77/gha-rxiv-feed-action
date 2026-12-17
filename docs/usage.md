@@ -9,7 +9,7 @@ minimal example.
 Default: fetch the last week of arXiv submissions in CS/AI categories.
 
 ```yaml
-- uses: qte77/gha-rxiv-feed-action@v0.2.2
+- uses: qte77/gha-rxiv-feed-action@v0.4.0
   with:
     TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -17,7 +17,7 @@ Default: fetch the last week of arXiv submissions in CS/AI categories.
 ### arXiv with custom topics + citation enrichment
 
 ```yaml
-- uses: qte77/gha-rxiv-feed-action@v0.2.2
+- uses: qte77/gha-rxiv-feed-action@v0.4.0
   with:
     TOPICS: "cat:cs.CV+OR+cat:cs.LG"
     INCLUDE_CITATIONS: "true"
@@ -28,7 +28,7 @@ Default: fetch the last week of arXiv submissions in CS/AI categories.
 ### bioRxiv / medRxiv
 
 ```yaml
-- uses: qte77/gha-rxiv-feed-action@v0.2.2
+- uses: qte77/gha-rxiv-feed-action@v0.4.0
   with:
     SERVER: "biorxiv"
     OUT_DIR: "./data/biorxiv"
@@ -43,7 +43,7 @@ Both read the OSF preprints API. `CATEGORIES` takes top-level OSF subjects
 server is in the scheduled matrix, so run them as their own step.
 
 ```yaml
-- uses: qte77/gha-rxiv-feed-action@v0.2.2
+- uses: qte77/gha-rxiv-feed-action@v0.4.0
   with:
     SERVER: "psyarxiv"
     OUT_DIR: "./data/psyarxiv"
@@ -65,7 +65,7 @@ strategy:
       - server: medrxiv
         categories: "infectious diseases,genetic and genomic medicine"
 steps:
-  - uses: qte77/gha-rxiv-feed-action@v0.2.2
+  - uses: qte77/gha-rxiv-feed-action@v0.4.0
     with:
       OUT_DIR: "./data/${{ matrix.server }}"
       SERVER: ${{ matrix.server }}

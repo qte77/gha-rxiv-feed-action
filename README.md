@@ -31,7 +31,7 @@
 Default: fetch the last week of arXiv submissions in CS/AI categories.
 
 ```yaml
-- uses: qte77/gha-rxiv-feed-action@v0.2.2
+- uses: qte77/gha-rxiv-feed-action@v0.4.0
   with:
     TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
