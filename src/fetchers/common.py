@@ -152,6 +152,30 @@ def _write_csv_row(f: TextIO, row: list) -> None:
     f.write("\n")
 
 
+_ARXIV_RENAMES = {"Published": "Date", "ID": "DOI", "Categories": "Category"}
+_ARXIV_HEADER_START = ["Date", "ISOWeek"]
+
+
+def rename_arxiv_columns(csv_path: str | os.PathLike[str]) -> bool:
+    """Rename arXiv ``Published``/``ID``/``Categories`` to ``Date``/``DOI``/``Category`` (#107).
+
+    ``Date`` keeps the first 10 characters of ``Published``. Only files whose
+    column 1 is ``ISOWeek`` are touched; the legacy ``Weekday`` files keep their
+    own schema. Returns False when nothing changed, so a re-run is a no-op.
+    """
+    with open(csv_path, newline="", encoding="UTF8") as f:
+        rows = list(csv.reader(f))
+    if not rows or rows[0][:2] != ["Published", "ISOWeek"]:
+        return False
+    rows[0] = [_ARXIV_RENAMES.get(c, c) for c in rows[0]]
+    for row in rows[1:]:
+        row[0] = row[0][:10]
+    with open(csv_path, "w", newline="", encoding="UTF8") as f:
+        for row in rows:
+            _write_csv_row(f, row)
+    return True
+
+
 def upgrade_csv_header(out_file: str, new_header: list) -> bool:
     """Rewrite ``out_file`` header to ``new_header`` when safely append-only.
 
@@ -207,6 +231,10 @@ def write_file(
             if header:
                 _write_csv_row(f, header)
     elif header:
+        if list(header[:2]) == _ARXIV_HEADER_START:
+            # Old arXiv headers (Published/ID/Categories, before v0.4.0) are
+            # renamed first so the append-only upgrade below can widen them (#297).
+            rename_arxiv_columns(out_file)
         upgrade_csv_header(out_file, header)
     existing = _load_existing_ids(out_file, dedup_cols)
     id_col, ver_col = dedup_cols
