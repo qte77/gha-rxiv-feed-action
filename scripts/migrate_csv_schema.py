@@ -9,7 +9,7 @@ in lockstep with ``src/app.py`` ``_BIORXIV_HEADER`` / ``_ARXIV_HEADER``.
 Idempotent. Safe to re-run.
 
 Usage:
-    python scripts/migrate_csv_schema.py [data_root]   # default: data
+    python -m scripts.migrate_csv_schema [data_root]   # from the repo root; default: data
 """
 
 import csv
