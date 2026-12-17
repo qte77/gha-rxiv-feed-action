@@ -168,13 +168,23 @@ Psychology`, `Behavioral Economics`, `Computational Modeling`, and similar.
 Fetch the full list via the source URL above. `SERVER=psyarxiv` matches
 `CATEGORIES` against these top-level subjects only.
 
-## SocArxiv (unverified)
+## SocArxiv (canonical, 3 top-level; 380 total OSF taxonomy nodes)
+
+Source: `https://api.osf.io/v2/preprint_providers/socarxiv/taxonomies/`
+(read in full on 2026-12-17)
+
+Top-level:
+
+```text
+Education
+Law
+Social and Behavioral Sciences
+```
 
 Provider id `socarxiv`; same OSF substrate as psyArXiv, so
-`SERVER=socarxiv` matches `CATEGORIES` against top-level OSF subjects
-only. The top-level list has not been enumerated yet. Likely source, by
-analogy with psyArXiv and not yet checked:
-`https://api.osf.io/v2/preprint_providers/socarxiv/taxonomies/`.
+`SERVER=socarxiv` matches `CATEGORIES` against these top-level subjects
+only. `Social and Behavioral Sciences` covers most papers (170 of 178 in
+the week to 2026-12-17), so filtering on it removes little.
 
 ## chemRxiv (unreachable, pending)
 

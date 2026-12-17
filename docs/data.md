@@ -33,7 +33,7 @@ preprint has no DOI.
 Current schemas:
 
 - **arXiv** (9 cols): `Date, ISOWeek, Updated, DOI, Version, Title, Category, Authors, Abstract`
-- **bioRxiv / medRxiv / psyArXiv / SocArxiv** (8 cols): `Date, ISOWeek, DOI, Version, Category, Title, Authors, Abstract`. For psyArXiv and SocArxiv, `Category` is the `;`-joined top-level OSF subjects (SocArxiv taxonomy unverified, see [categories.md](categories.md#socarxiv-unverified)); `Authors` is empty (contributor lookup not yet implemented); `DOI` falls back to the OSF GUID when no preprint DOI is minted.
+- **bioRxiv / medRxiv / psyArXiv / SocArxiv** (8 cols): `Date, ISOWeek, DOI, Version, Category, Title, Authors, Abstract`. For psyArXiv and SocArxiv, `Category` is the `;`-joined top-level OSF subjects (listed in [categories.md](categories.md)); `Authors` is empty (contributor lookup not yet implemented); `DOI` falls back to the OSF GUID when no preprint DOI is minted.
 
 With `INCLUDE_CITATIONS=true`, both append `Citations, References, InfluentialCitations`.
 
