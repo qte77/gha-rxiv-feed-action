@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-12-17
+
 ### Added
 
 - **`SERVER=socarxiv`** (SocArxiv, OSF provider `socarxiv`) rides the OSF-generic path
@@ -20,20 +24,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   empty, no per-row N+1 lookup, no `OSF_TOKEN`). Not added to the scheduled workflow
   matrix. `action.yaml` and the README/docs list the new server (#99).
 - `docs/categories.md` lists the three top-level SocArxiv subjects, read from the OSF
-  taxonomy; the section is no longer marked unverified.
+  taxonomy.
 
 ### Changed
 
-- An arXiv API failure now fails the job instead of finishing green. Papers fetched before the failure are still committed, and the error names the `DATE_FROM`/`DATE_TO` to run again. `src/app.py` exits with 3 in this case (#289)
 - **Breaking:** the arXiv CSV header renames `Published`→`Date` (now the first 10 characters; `Updated` keeps the full timestamp), `ID`→`DOI` and `Categories`→`Category`, matching bioRxiv/medRxiv. Column order, count and the `(3, 4)` dedup indices are unchanged. The committed `data/arxiv` CSVs in the 9-col and 7-col families are migrated by `scripts/migrate_csv_schema.py` (`rename_arxiv_columns`); the 6 legacy 2024 files are left as they are (#107)
+  - **What to do:** change everything that reads the arXiv CSV files by column name from `Published`, `ID`, `Categories` to `Date`, `DOI`, `Category`, and expect only a date (`YYYY-MM-DD`) in `Date`.
+  - **Files written before the upgrade:** the action does not convert them. They keep the old header, and new rows for the same week are appended under it with the short date, so a data folder can hold both headers. To convert the files, run `python -m scripts.migrate_csv_schema <data_root>` from a checkout of this repository; it converts `<data_root>/arxiv/<year>/*.csv`, also files that already hold new rows.
+- An arXiv API failure now fails the job instead of finishing green. Papers fetched before the failure are still committed, and the error names the `DATE_FROM`/`DATE_TO` to run again. `src/app.py` exits with 3 in this case (#289)
 - Re-pinned the qte77/.github reusable workflows (`bump-version.yml`, `publish-release.yml`, `tag-release.yml`) from v0.1.2 to the v0.1.3 tag commit: the bump fails when the base branch moved after its checkout (qte77/.github#82), and Release notes drop a trailing `---` separator (qte77/.github#84)
 - Release workflows (`bump-version`, `publish-release`, `tag-release`) pinned to `qte77/.github` v0.1.2
   in tag form (`@aeef158f…  # v0.1.2`) so Dependabot can follow qte77/.github releases
   (qte77/.github#44 pilot; #255, #262, #265). `bump-version` moved from a `main` pin to the tag; its
   called file is unchanged.
 - Docs: the psyArXiv/SocArxiv request URL shows its `[lt]` bound, the dedup and `DATE_FROM`/`DATE_TO`
-  texts (docs and `action.yaml`) cover the OSF servers, the SocArxiv `Category` notes its unverified
-  taxonomy, and `docs/usage.md` has a psyArXiv/SocArxiv example.
+  texts (docs and `action.yaml`) cover the OSF servers, and `docs/usage.md` has a psyArXiv/SocArxiv example.
 
 ### Fixed
 
