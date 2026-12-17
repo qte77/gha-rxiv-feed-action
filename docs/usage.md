@@ -113,7 +113,7 @@ other servers only log an API error and finish green.
 | ---- | -------- | ------- | ----------- |
 | `SERVER` | No | `arxiv` | API server: `arxiv`, `biorxiv`, `medrxiv`, `psyarxiv`, or `socarxiv`. |
 | `OUT_DIR` | No | `./data/arxiv` | Directory to write CSV output files. Convention: `./data/<server>` so multiple servers can coexist when using a matrix. |
-| `TOPICS` | No | `cat:cs.CV+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.AI+OR+cat:cs.NE+OR+cat:cs.RO` | arXiv search_query (URL-encoded, OR-joined). See [`docs/categories.md`](categories.md#arxiv). arXiv only. |
+| `TOPICS` | No | `cat:cs.CV+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.AI+OR+cat:cs.NE+OR+cat:cs.RO` | arXiv search_query (URL-encoded, OR-joined). See [`docs/categories.md`](categories.md#arxiv-canonical). arXiv only. |
 | `INCLUDE_CITATIONS` | No | `false` | Enrich new rows with Semantic Scholar citation counts (`Citations`, `References`, `InfluentialCitations` columns). arXiv (`ARXIV:` lookup), bioRxiv/medRxiv (`DOI:` lookup). |
 | `SEMANTIC_SCHOLAR_API_KEY` | No | _(empty)_ | Optional Semantic Scholar API key, sent as the `x-api-key` header for higher rate limits. Used when `INCLUDE_CITATIONS=true`. |
 | `MAX_AGE_DAYS` | No | `7` | Skip arXiv papers published more than N days ago. Ignored when `DATE_FROM` is set. arXiv only. |

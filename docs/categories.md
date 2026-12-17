@@ -9,7 +9,6 @@ Status legend:
 - **canonical** — full list, verified
 - **sampled** — partial; needs full pagination from a longer-lived runner
 - **unreachable** — blocked from CI sandbox; re-run elsewhere
-- **unverified** — server wired up, category list not yet enumerated
 
 ## arXiv (canonical)
 
@@ -183,8 +182,8 @@ Social and Behavioral Sciences
 
 Provider id `socarxiv`; same OSF substrate as psyArXiv, so
 `SERVER=socarxiv` matches `CATEGORIES` against these top-level subjects
-only. `Social and Behavioral Sciences` covers most papers (170 of 178 in
-the week to 2026-12-17), so filtering on it removes little.
+only. `Social and Behavioral Sciences` covers most papers (170 of 178
+published 2026-12-10 to 2026-12-17), so filtering on it removes little.
 
 ## chemRxiv (unreachable, pending)
 
