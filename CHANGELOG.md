@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-12-17
+
 ### Added
 
 - **`SERVER=socarxiv`** (SocArxiv, OSF provider `socarxiv`) rides the OSF-generic path
@@ -20,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   empty, no per-row N+1 lookup, no `OSF_TOKEN`). Not added to the scheduled workflow
   matrix. `action.yaml` and the README/docs list the new server (#99).
 - `docs/categories.md` lists the three top-level SocArxiv subjects, read from the OSF
-  taxonomy; the section is no longer marked unverified.
+  taxonomy.
 
 ### Changed
 
@@ -32,8 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (qte77/.github#44 pilot; #255, #262, #265). `bump-version` moved from a `main` pin to the tag; its
   called file is unchanged.
 - Docs: the psyArXiv/SocArxiv request URL shows its `[lt]` bound, the dedup and `DATE_FROM`/`DATE_TO`
-  texts (docs and `action.yaml`) cover the OSF servers, the SocArxiv `Category` notes its unverified
-  taxonomy, and `docs/usage.md` has a psyArXiv/SocArxiv example.
+  texts (docs and `action.yaml`) cover the OSF servers, and `docs/usage.md` has a psyArXiv/SocArxiv example.
 
 ### Fixed
 
