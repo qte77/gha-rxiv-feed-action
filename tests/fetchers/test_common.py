@@ -379,3 +379,111 @@ def test_seed_week_stub_leaves_existing_csv_untouched(tmp_path):
 
     assert seed_week_stub(str(tmp_path), ["Date"], today=date(2026, 5, 4)) is False
     assert "10.1/x" in week_file.read_text(encoding="UTF8")
+
+
+# --- old arXiv header (before v0.4.0) renamed on write (#297) ---
+
+_OLD_ARXIV_HEADER = [
+    "Published",
+    "ISOWeek",
+    "Updated",
+    "ID",
+    "Version",
+    "Title",
+    "Categories",
+    "Authors",
+    "Abstract",
+]
+_ARXIV_HEADER = [
+    "Date",
+    "ISOWeek",
+    "Updated",
+    "DOI",
+    "Version",
+    "Title",
+    "Category",
+    "Authors",
+    "Abstract",
+]
+_CITATIONS = ["Citations", "References", "InfluentialCitations"]
+_OLD_ARXIV_ROW = ["2026-12-14T10:00:00Z", "51", "", "2612.00001", "1", "Old", "cs.AI", "", ""]
+_NEW_ARXIV_ROW = ["2026-12-15", "51", "", "2612.00002", "1", "New", "cs.AI", "", ""]
+
+
+def _write_csv(path, rows):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="UTF8") as f:
+        csv.writer(f).writerows(rows)
+
+
+def _read_csv(path):
+    with open(path, newline="", encoding="UTF8") as f:
+        return list(csv.reader(f))
+
+
+def test_write_file_renames_old_arxiv_header_before_widening_for_citations(tmp_path):
+    """An old arXiv file plus a citations run keeps every line the same width (#297)."""
+    out_file = tmp_path / "51.csv"
+    _write_csv(out_file, [_OLD_ARXIV_HEADER, _OLD_ARXIV_ROW])
+
+    write_file(
+        [[*_NEW_ARXIV_ROW, "0", "0", "0"]],
+        "51",
+        str(tmp_path),
+        _ARXIV_HEADER + _CITATIONS,
+        dedup_cols=(3, 4),
+    )
+
+    rows = _read_csv(out_file)
+    assert rows[0] == _ARXIV_HEADER + _CITATIONS
+    assert [len(r) for r in rows] == [12, 12, 12]
+    assert rows[1] == [
+        "2026-12-14",
+        "51",
+        "",
+        "2612.00001",
+        "1",
+        "Old",
+        "cs.AI",
+        "",
+        "",
+        "",
+        "",
+        "",
+    ]
+
+
+def test_write_file_renames_old_arxiv_header_without_citations(tmp_path):
+    """Without citations the header is still renamed, so old and new files agree on names."""
+    out_file = tmp_path / "51.csv"
+    _write_csv(out_file, [_OLD_ARXIV_HEADER, _OLD_ARXIV_ROW])
+
+    write_file([_NEW_ARXIV_ROW], "51", str(tmp_path), _ARXIV_HEADER, dedup_cols=(3, 4))
+
+    rows = _read_csv(out_file)
+    assert rows[0] == _ARXIV_HEADER
+    assert rows[1][0] == "2026-12-14"
+    assert rows[2] == _NEW_ARXIV_ROW
+
+
+def test_write_file_leaves_legacy_weekday_arxiv_file_alone(tmp_path):
+    """The 2024 Weekday files keep their own schema even when the new header is passed."""
+    out_file = tmp_path / "3.csv"
+    legacy_header = ["Published", "Weekday(Monday==0)", "Updated", "ID", "Version", "Title"]
+    legacy_row = ["2024-01-15T09:00:00Z", "0", "2024-01-15T09:00:00Z", "2401.00001", "1", "T"]
+    _write_csv(out_file, [legacy_header, legacy_row])
+    before = out_file.read_bytes()
+
+    write_file([], "3", str(tmp_path), _ARXIV_HEADER + _CITATIONS, dedup_cols=(3, 4))
+
+    assert out_file.read_bytes() == before
+
+
+def test_write_file_does_not_rename_old_arxiv_header_for_non_arxiv_header(tmp_path):
+    """The rename only runs when the caller writes the arXiv schema (Date, ISOWeek)."""
+    out_file = tmp_path / "51.csv"
+    _write_csv(out_file, [_OLD_ARXIV_HEADER, _OLD_ARXIV_ROW])
+
+    write_file([], "51", str(tmp_path), ["Week", "ISOWeek", "DOI", "Version"])
+
+    assert _read_csv(out_file)[0] == _OLD_ARXIV_HEADER

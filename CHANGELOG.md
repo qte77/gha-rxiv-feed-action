@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- arXiv files that still have the pre-v0.4.0 header (`Published`, `ID`, `Categories`)
+  are renamed to `Date`, `DOI`, `Category` when the action writes to them, before the
+  header is widened. Turning on `INCLUDE_CITATIONS` for such a file no longer appends
+  12-cell rows under the old 9-column header, and the file no longer mixes old and new
+  column names. The legacy 2024 `Weekday` files are still left as they are (#297)
 - The usage line in `scripts/migrate_csv_schema.py` shows the form that works,
   `python -m scripts.migrate_csv_schema`; the old one failed with `No module named 'src'`.
 
