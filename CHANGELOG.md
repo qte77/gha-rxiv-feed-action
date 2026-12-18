@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `.github/dependabot.yml`: version updates once a month instead of once a week, one PR per ecosystem, major versions included
+
 ### Fixed
 
 - The usage line in `scripts/migrate_csv_schema.py` shows the form that works,
