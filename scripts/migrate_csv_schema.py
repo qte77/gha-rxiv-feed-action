@@ -12,11 +12,10 @@ Usage:
     python -m scripts.migrate_csv_schema [data_root]   # from the repo root; default: data
 """
 
-import csv
 import sys
 from pathlib import Path
 
-from src.fetchers.common import _write_csv_row, upgrade_csv_header
+from src.fetchers.common import rename_arxiv_columns, upgrade_csv_header
 
 _BIORXIV = ["Date", "ISOWeek", "DOI", "Version", "Category", "Title", "Authors", "Abstract"]
 _ARXIV = [
@@ -31,29 +30,6 @@ _ARXIV = [
     "Abstract",
 ]
 _HEADERS = {"biorxiv": _BIORXIV, "medrxiv": _BIORXIV, "arxiv": _ARXIV}
-
-
-_ARXIV_RENAMES = {"Published": "Date", "ID": "DOI", "Categories": "Category"}
-
-
-def rename_arxiv_columns(csv_path: Path) -> bool:
-    """Rename arXiv ``Published``/``ID``/``Categories`` to ``Date``/``DOI``/``Category`` (#107).
-
-    ``Date`` keeps the first 10 characters of ``Published``. Only files whose
-    column 1 is ``ISOWeek`` are touched; the legacy ``Weekday`` files keep their
-    own schema. Returns False when nothing changed, so a re-run is a no-op.
-    """
-    with open(csv_path, newline="", encoding="UTF8") as f:
-        rows = list(csv.reader(f))
-    if not rows or rows[0][:2] != ["Published", "ISOWeek"]:
-        return False
-    rows[0] = [_ARXIV_RENAMES.get(c, c) for c in rows[0]]
-    for row in rows[1:]:
-        row[0] = row[0][:10]
-    with open(csv_path, "w", newline="", encoding="UTF8") as f:
-        for row in rows:
-            _write_csv_row(f, row)
-    return True
 
 
 def main(data_root: str = "data") -> int:
