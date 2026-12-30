@@ -106,7 +106,7 @@ runs:
       run: |
         uv sync --frozen --no-dev --project "${{ github.action_path }}"
         rc=0
-        uv run --project "${{ github.action_path }}" python "${{ github.action_path }}/src/app.py" || rc=$?
+        uv run --no-sync --project "${{ github.action_path }}" python "${{ github.action_path }}/src/app.py" || rc=$?
         # 3 = EXIT_INCOMPLETE in src/app.py: commit the saved rows first, fail in the last step.
         if [ "$rc" -eq 3 ]; then
           echo "incomplete=true" >> "$GITHUB_OUTPUT"

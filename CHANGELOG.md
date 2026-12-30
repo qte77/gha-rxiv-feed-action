@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The usage line in `scripts/migrate_csv_schema.py` shows the form that works,
   `python -m scripts.migrate_csv_schema`; the old one failed with `No module named 'src'`.
+- `uv.lock` is back in step with `pyproject.toml` (`uv lock --check` passes). The release workflow
+  now relocks after each version bump (`sync_lockfile: true`), and `action.yaml` runs the app with
+  `uv run --no-sync`, so a run no longer rewrites the lock or installs dev tools (qte77/.github#37)
 
 ---
 
