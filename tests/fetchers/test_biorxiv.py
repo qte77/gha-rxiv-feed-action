@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from src.fetchers.biorxiv import (
     build_date_range,
-    needs_pagination,
+    next_cursor,
     parse_biorxiv_json,
     prune_existing_csvs,
 )
@@ -188,10 +188,23 @@ def test_prune_existing_csvs_noop_when_empty(tmp_path):
     assert p.read_bytes() == before
 
 
-def test_pagination_detection():
-    """Detects when total > count means more pages."""
-    assert needs_pagination([{"total": 150, "count": 100}]) is True
-    assert needs_pagination([{"total": 50, "count": 100}]) is False
+def test_next_cursor_advances_by_the_records_served():
+    """The API serves 30 per call; the next page starts at cursor + count (#316)."""
+    assert next_cursor([{"total": "1566", "count": 30}], 0) == 30
+    assert next_cursor([{"total": "1566", "count": 30}], 30) == 60
+
+
+def test_next_cursor_stops_after_the_last_page():
+    """A partial last page, or a page ending exactly at the total, ends the fetch."""
+    assert next_cursor([{"total": 65, "count": 5}], 60) is None
+    assert next_cursor([{"total": 60, "count": 30}], 30) is None
+
+
+def test_next_cursor_stops_on_an_empty_page():
+    """An empty page, a missing count or no messages never loops on the same cursor."""
+    assert next_cursor([{"status": "no posts found", "total": 100, "count": 0}], 30) is None
+    assert next_cursor([{"status": "no posts found"}], 0) is None
+    assert next_cursor([], 0) is None
 
 
 def test_date_range_construction():

@@ -50,14 +50,20 @@ def parse_biorxiv_json(data: bytes, categories: set | None = None) -> dict:
     return out
 
 
-def needs_pagination(messages: list) -> bool:
-    """Return True when the API total exceeds the current page count."""
+def next_cursor(messages: list, cursor: int) -> int | None:
+    """Return the cursor of the next page, or None when this page was the last.
+
+    The API serves a fixed number of records per call (30 at the time of writing) and
+    the cursor is the 0-based index of the first record, so the next page starts at
+    ``cursor + count``. An empty page also ends the fetch.
+    """
     if not messages:
-        return False
+        return None
     msg = messages[0]
-    total = int(msg.get("total", 0))
     count = int(msg.get("count", 0))
-    return total > count
+    total = int(msg.get("total", 0))
+    nxt = cursor + count
+    return nxt if count > 0 and nxt < total else None
 
 
 def build_date_range(
