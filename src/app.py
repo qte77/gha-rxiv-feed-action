@@ -16,6 +16,7 @@ from src.fetchers.arxiv import (
     build_search_query,
     get_parsed_output,
     get_total_results,
+    scan_page,
 )
 from src.fetchers.arxiv_citations import enrich_row, get_citations
 from src.fetchers.biorxiv import (
@@ -58,6 +59,14 @@ class IncompleteFetchError(Exception):
     """The API failed partway; the rows fetched before that are already written."""
 
 
+def _incomplete(server: str, window: str, cause: RuntimeError) -> IncompleteFetchError:
+    """Name the inputs that fetch the missing papers again."""
+    return IncompleteFetchError(
+        f"{server} papers are missing. Run again with SERVER={server} {window} to fetch them. "
+        f"Cause: {cause}"
+    )
+
+
 def _run_biorxiv(
     server: str,
     out_dir: str,
@@ -68,7 +77,10 @@ def _run_biorxiv(
     include_citations: bool = False,
     api_key: str = "",
 ) -> None:
-    """Fetch bioRxiv / medRxiv weekly stats and write per-week CSVs."""
+    """Fetch bioRxiv / medRxiv weekly stats and write per-week CSVs.
+
+    Raises ``IncompleteFetchError`` after writing what it has if the API failed.
+    """
     pruned = prune_existing_csvs(out_dir, categories)
     if pruned:
         print(f"Pruned {pruned} rows outside CATEGORIES from {out_dir}")
@@ -83,6 +95,7 @@ def _run_biorxiv(
     print(f"Fetching {server} from {start_date} to {end_date}")
     cursor = 0
     all_weeks: dict = {}
+    error: RuntimeError | None = None
 
     while True:
         url = f"{base_url}/{start_date}/{end_date}/{cursor}/json"
@@ -90,6 +103,7 @@ def _run_biorxiv(
             data = get_api_response(url)
         except RuntimeError as e:
             print(f"API error at cursor={cursor}, stopping: {e}")
+            error = e
             break
         payload = json.loads(data)
         weekly = parse_biorxiv_json(data, categories)
@@ -112,6 +126,8 @@ def _run_biorxiv(
             write_file(new_rows, str(week), year_dir, header)
             existing_ids.update((row[2], str(row[3])) for row in new_rows)
             print(f"Wrote {year}/week {week}: {len(new_rows)} new papers")
+    if error:
+        raise _incomplete(server, f"DATE_FROM={start_date} DATE_TO={end_date}", error) from error
 
 
 def _run_osf(
@@ -122,7 +138,10 @@ def _run_osf(
     date_from: str = "",
     date_to: str = "",
 ) -> None:
-    """Fetch an OSF-hosted preprint server (psyArXiv, SocArxiv) and write per-week CSVs."""
+    """Fetch an OSF-hosted preprint server (psyArXiv, SocArxiv) and write per-week CSVs.
+
+    Raises ``IncompleteFetchError`` after writing what it has if the API failed.
+    """
     existing_ids = load_all_existing_ids(out_dir)
     print(f"Loaded {len(existing_ids)} existing paper IDs from {out_dir}")
 
@@ -132,12 +151,14 @@ def _run_osf(
     print(f"Fetching {provider} from {start_date} to {end_date}")
     url: str | None = build_osf_url(provider, start_date, end_date)
     all_weeks: dict = {}
+    error: RuntimeError | None = None
 
     while url:
         try:
             data = get_api_response(url)
         except RuntimeError as e:
             print(f"API error at {url}, stopping: {e}")
+            error = e
             break
         weekly, url = parse_osf_json(data, categories)
         for week, rows in weekly.items():
@@ -149,6 +170,23 @@ def _run_osf(
             write_file(new_rows, str(week), f"{out_dir}/{year}", _BIORXIV_HEADER)
             existing_ids.update((row[2], str(row[3])) for row in new_rows)
             print(f"Wrote {year}/week {week}: {len(new_rows)} new papers")
+    if error:
+        window = f"DATE_FROM={start_date} DATE_TO={end_date}"
+        raise _incomplete(provider, window, error) from error
+
+
+def _warn_arxiv_gaps(total: int, fetch_limit: int, older: bool) -> None:
+    """Put a possible gap that does not fail the job on the run page."""
+    if total == 0:
+        print(
+            "::warning title=arXiv returned no results::arXiv reports 0 results. "
+            "If TOPICS should match papers, run again."
+        )
+    if total > fetch_limit and not older:
+        print(
+            f"::warning title=arXiv page cap reached::Fetched {fetch_limit} of {total} results. "
+            "Raise MAX_PAGES or narrow DATE_FROM/DATE_TO to fetch the rest."
+        )
 
 
 def _arxiv_paginate(
@@ -159,7 +197,11 @@ def _arxiv_paginate(
     allowed: set,
     effective_max_age: int | None,
 ) -> tuple[dict, RuntimeError | None]:
-    """Paginate arXiv API, return (weekly dict of parsed rows, API error if one cut it short)."""
+    """Paginate arXiv API, return (weekly dict of parsed rows, API error if one cut it short).
+
+    An empty page before the reported total is an API error. A total of 0 and
+    papers left beyond the page cap print a ``::warning::``.
+    """
     probe_url = f"{base_url}search_query={search_query}&start=0&max_results=1&sortBy=submittedDate"
     try:
         total = get_total_results(get_api_response(probe_url))
@@ -170,6 +212,7 @@ def _arxiv_paginate(
 
     out: dict = {}
     start = 0
+    older = False  # reached papers older than the rolling window
     while start < fetch_limit:
         page_url = (
             f"{base_url}search_query={search_query}"
@@ -179,13 +222,17 @@ def _arxiv_paginate(
             page = get_api_response(page_url)
         except RuntimeError as e:
             return out, e
+        count, older = scan_page(page, effective_max_age)
+        if not count:
+            return out, RuntimeError(f"arXiv sent an empty page at start={start} of {total}")
         weekly = get_parsed_output(page, allowed_categories=allowed, max_age_days=effective_max_age)
-        if not weekly:
+        if older and not weekly:
             print(f"No matching papers on page starting at {start}. Stopping.")
             break
         for key, rows in weekly.items():
             out.setdefault(key, []).extend(rows)
         start += page_size
+    _warn_arxiv_gaps(total, fetch_limit, older)
     return out, None
 
 
@@ -250,10 +297,7 @@ def _run_arxiv(
     print(f"Done. {total_new} new papers written.")
     if error:
         window = _arxiv_window(date_from, date_to, max_age_days)
-        raise IncompleteFetchError(
-            f"arXiv papers are missing. Run again with SERVER=arxiv {window} to fetch them. "
-            f"Cause: {error}"
-        ) from error
+        raise _incomplete("arxiv", window, error) from error
 
 
 _ENV_KEYS = (

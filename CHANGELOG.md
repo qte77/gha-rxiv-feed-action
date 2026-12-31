@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `.github/dependabot.yml`: version updates once a month instead of once a week, one PR per ecosystem, major versions included
+- **A bioRxiv, medRxiv, psyArXiv or SocArxiv API error now fails the job**, after the
+  fetched papers are committed, as for arXiv. The error names the dates to run again.
+- arXiv: an empty page before the reported total fails the job the same way. A reply
+  with 0 results, or papers left beyond the page cap, adds a `::warning::`. A page
+  whose papers are all in other categories no longer ends a run early (#293)
 
 ### Fixed
 

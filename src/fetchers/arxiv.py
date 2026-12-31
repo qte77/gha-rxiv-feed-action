@@ -155,6 +155,23 @@ def get_parsed_output(
     return out
 
 
+def scan_page(response: bytes, max_age_days: int | None) -> tuple[int, bool]:
+    """Return (entry count, whether any entry is older than ``max_age_days``).
+
+    Counts all entries, before the category and age filters of
+    ``get_parsed_output``.
+    """
+    entries = parse(response).entries
+    if max_age_days is None:
+        return len(entries), False
+    now = datetime.now(tz=None)
+    older = any(
+        (now - datetime.strptime(e["published"], "%Y-%m-%dT%H:%M:%SZ")).days > max_age_days
+        for e in entries
+    )
+    return len(entries), older
+
+
 def get_total_results(response: bytes) -> int:
     """Read opensearch:totalResults from arXiv API response."""
     parsed = parse(response)
