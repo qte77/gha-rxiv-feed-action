@@ -160,6 +160,65 @@ def test_run_arxiv_ends_cleanly_when_the_remaining_papers_are_too_old(tmp_path):
     _run_arxiv_with(responses, tmp_path, date_from="", date_to="")
 
 
+def _days_ago(days: int) -> str:
+    """Return an arXiv timestamp ``days`` days in the past."""
+    from datetime import datetime, timedelta
+
+    return f"{datetime.now() - timedelta(days=days):%Y-%m-%dT%H:%M:%SZ}"
+
+
+def test_run_arxiv_saves_fetched_papers_then_fails_on_an_empty_page(tmp_path):
+    """An empty reply before the reported total is reached is not the end of the run."""
+    from src.app import IncompleteFetchError
+
+    responses = [
+        _arxiv_page(2),
+        _arxiv_page(2, ("2612.00001v1", "2026-12-08T10:00:00Z")),
+        _arxiv_page(2),
+    ]
+    with pytest.raises(IncompleteFetchError, match="empty page at start=1 of 2"):
+        _run_arxiv_with(responses, tmp_path)
+
+    assert "2612.00001" in (tmp_path / "2026" / "50.csv").read_text(encoding="UTF8")
+
+
+def test_run_arxiv_continues_past_a_recent_page_without_matching_papers(tmp_path):
+    """Only papers older than the window end a run; other categories do not."""
+    responses = [
+        _arxiv_page(2),
+        _arxiv_page(2, ("2612.00001v1", "2026-12-08T10:00:00Z")).replace(b"cs.AI", b"math.CO"),
+        _arxiv_page(2, ("2612.00002v1", "2026-12-08T10:00:00Z")),
+    ]
+    _run_arxiv_with(responses, tmp_path)
+
+    assert "2612.00002" in (tmp_path / "2026" / "50.csv").read_text(encoding="UTF8")
+
+
+def test_run_arxiv_warns_when_it_reports_no_results(tmp_path, capsys):
+    """A total of 0 may be an empty reply, so it shows up on the run page."""
+    _run_arxiv_with([_arxiv_page(0)], tmp_path)
+
+    assert "::warning title=arXiv returned no results::" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("date_from", "date_to", "age_days", "warns"),
+    [
+        ("2026-12-07", "2026-12-13", 1, True),  # date window larger than the cap
+        ("", "", 1, True),  # rolling window: the last page is still inside it
+        ("", "", 30, False),  # rolling window: the run reached older papers
+    ],
+)
+def test_run_arxiv_warns_when_the_page_cap_cuts_the_window(
+    tmp_path, capsys, date_from, date_to, age_days, warns
+):
+    """The cap is only a gap if papers of the window are left beyond it."""
+    responses = [_arxiv_page(9), _arxiv_page(9, ("2612.00001v1", _days_ago(age_days)))]
+    _run_arxiv_with(responses, tmp_path, date_from=date_from, date_to=date_to, max_pages=1)
+
+    assert ("::warning title=arXiv page cap reached::" in capsys.readouterr().out) is warns
+
+
 def test_cli_maps_an_incomplete_fetch_to_its_own_exit_code(capsys):
     """action.yaml commits the saved rows on this code only, then fails the job."""
     from src.app import EXIT_INCOMPLETE, IncompleteFetchError, cli
@@ -172,11 +231,11 @@ def test_cli_maps_an_incomplete_fetch_to_its_own_exit_code(capsys):
         assert cli() == 0
 
 
-def test_run_biorxiv_stops_gracefully_on_api_error(tmp_path):
-    """A RuntimeError mid-pagination keeps already-fetched rows and does not crash."""
+def test_run_biorxiv_saves_fetched_papers_then_fails_on_api_error(tmp_path):
+    """A RuntimeError mid-pagination keeps already-fetched rows and then fails the run."""
     import json
 
-    from src.app import _run_biorxiv
+    from src.app import IncompleteFetchError, _run_biorxiv
 
     first_page = json.dumps(
         {
@@ -195,9 +254,14 @@ def test_run_biorxiv_stops_gracefully_on_api_error(tmp_path):
         }
     ).encode()
 
-    with patch(
-        "src.app.get_api_response", side_effect=[first_page, RuntimeError("boom")]
-    ) as mock_get:
+    with (
+        patch(
+            "src.app.get_api_response", side_effect=[first_page, RuntimeError("boom")]
+        ) as mock_get,
+        pytest.raises(
+            IncompleteFetchError, match="SERVER=biorxiv DATE_FROM=2024-01-15 DATE_TO=2024-01-21"
+        ),
+    ):
         _run_biorxiv(
             server="biorxiv",
             out_dir=str(tmp_path),
@@ -252,11 +316,11 @@ def test_main_dispatches_socarxiv_to_osf_fetcher(monkeypatch):
     mock_bio.assert_not_called()
 
 
-def test_run_osf_follows_next_links_and_stops_on_api_error(tmp_path):
-    """_run_osf paginates via links.next and keeps rows when a later page fails."""
+def test_run_osf_follows_next_links_then_fails_on_api_error(tmp_path):
+    """_run_osf paginates via links.next, keeps rows when a later page fails, then fails."""
     import json
 
-    from src.app import _run_osf
+    from src.app import IncompleteFetchError, _run_osf
 
     page = {
         "data": [
@@ -275,9 +339,15 @@ def test_run_osf_follows_next_links_and_stops_on_api_error(tmp_path):
         "links": {"next": "https://api.osf.io/v2/preprints/?page=2"},
     }
 
-    with patch(
-        "src.app.get_api_response", side_effect=[json.dumps(page).encode(), RuntimeError("boom")]
-    ) as mock_get:
+    with (
+        patch(
+            "src.app.get_api_response",
+            side_effect=[json.dumps(page).encode(), RuntimeError("boom")],
+        ) as mock_get,
+        pytest.raises(
+            IncompleteFetchError, match="SERVER=psyarxiv DATE_FROM=2026-10-19 DATE_TO=2026-10-25"
+        ),
+    ):
         _run_osf(
             provider="psyarxiv",
             out_dir=str(tmp_path),

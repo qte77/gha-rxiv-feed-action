@@ -100,12 +100,19 @@ Defaults are empty strings, so the scheduled cron behaviour is
 preserved exactly. `server` empty = run all three servers in its matrix
 (arxiv, biorxiv, medrxiv); psyarxiv and socarxiv are not in that matrix.
 
-### When the arXiv API fails
+### Incomplete fetches
 
-If the arXiv API still fails after its retries, the action commits the papers it
-already fetched and then fails the job. The error names the `DATE_FROM` and
-`DATE_TO` to run again; papers that are already stored are not duplicated. The
-other servers only log an API error and finish green.
+If a server's API still fails after its retries, the action commits the papers it
+already fetched and then fails the job. The error names the `SERVER`, `DATE_FROM`
+and `DATE_TO` to run again; papers that are already stored are not duplicated.
+arXiv is treated the same way when it sends an empty page before the total it
+reported.
+
+Two arXiv cases only add a warning to the run, which stays green:
+
+- arXiv reports 0 results, which can be a real answer for narrow `TOPICS`.
+- Papers of the requested window are left beyond `MAX_PAGES` x `PAGE_SIZE`
+  results. Raise `MAX_PAGES` or narrow `DATE_FROM`/`DATE_TO`.
 
 ## Inputs
 
