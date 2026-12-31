@@ -419,3 +419,43 @@ def test_main_passes_citation_settings_to_biorxiv(monkeypatch):
 
     assert mock_bio.call_args.kwargs["include_citations"] is True
     assert mock_bio.call_args.kwargs["api_key"] == "secret"
+
+
+def test_run_biorxiv_fetches_every_record_when_pages_hold_30(tmp_path):
+    """Cursor moves 0, 30, 60 with 30-record pages, so no record in the window is skipped (#316)."""
+    import json
+
+    from src.app import _run_biorxiv
+
+    def page(start: int, count: int) -> bytes:
+        records = [
+            {
+                "doi": f"10.1101/2024.01.15.{n:04d}",
+                "version": "1",
+                "category": "neuroscience",
+                "title": f"Paper {n}",
+                "authors": "Smith J",
+                "abstract": "A.",
+                "date": "2024-01-15",
+            }
+            for n in range(start, start + count)
+        ]
+        messages = [{"status": "ok", "total": "65", "count": count, "cursor": str(start)}]
+        return json.dumps({"messages": messages, "collection": records}).encode()
+
+    with patch(
+        "src.app.get_api_response", side_effect=[page(0, 30), page(30, 30), page(60, 5)]
+    ) as mock_get:
+        _run_biorxiv(
+            server="biorxiv",
+            out_dir=str(tmp_path),
+            days=7,
+            categories=set(),
+            date_from="2024-01-15",
+            date_to="2024-01-21",
+        )
+
+    cursors = [call.args[0].split("/")[-2] for call in mock_get.call_args_list]
+    assert cursors == ["0", "30", "60"]
+    written = (tmp_path / "2024" / "3.csv").read_text(encoding="UTF8")
+    assert all(f"10.1101/2024.01.15.{n:04d}" in written for n in range(65))

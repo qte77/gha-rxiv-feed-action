@@ -21,7 +21,7 @@ from src.fetchers.arxiv import (
 from src.fetchers.arxiv_citations import enrich_row, get_citations
 from src.fetchers.biorxiv import (
     build_date_range,
-    needs_pagination,
+    next_cursor,
     parse_biorxiv_json,
     prune_existing_csvs,
 )
@@ -88,7 +88,6 @@ def _run_biorxiv(
     print(f"Loaded {len(existing_ids)} existing paper IDs from {out_dir}")
 
     base_url = f"https://api.biorxiv.org/details/{server}"
-    page_size = 100
     start_date, end_date = build_date_range(
         days, date_from=date_from or None, date_to=date_to or None
     )
@@ -109,9 +108,10 @@ def _run_biorxiv(
         weekly = parse_biorxiv_json(data, categories)
         for week, rows in weekly.items():
             all_weeks.setdefault(week, []).extend(rows)
-        if not needs_pagination(payload.get("messages", [])):
+        nxt = next_cursor(payload.get("messages", []), cursor)
+        if nxt is None:
             break
-        cursor += page_size
+        cursor = nxt
 
     header = _BIORXIV_HEADER + (_ARXIV_CITATIONS_HEADER if include_citations else [])
     for (year, week), rows in all_weeks.items():

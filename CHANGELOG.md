@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now relocks after each version bump (`sync_lockfile: true`), and `action.yaml` runs the app with
   `uv run --no-sync`, so a run no longer rewrites the lock or installs dev tools.
   `test.yml` now fails on a stale lock (`uv lock --check`) (qte77/.github#37).
+- bioRxiv and medRxiv: every paper in the date window is fetched. The cursor moved 100 records
+  per call while the API serves 30, so about 70% of papers were skipped without an error. It now
+  moves by the number of records each page holds and stops at the reported total or on an empty
+  page. Weeks fetched before this fix are incomplete: run again with `DATE_FROM`/`DATE_TO` to
+  backfill them (#316).
 
 ---
 

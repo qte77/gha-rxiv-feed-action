@@ -32,7 +32,7 @@ How a single weekly run flows from cron trigger to merged data PR.
          ▼   ▼                     ▼   ▼
    build_date_query        build_date_range
    get_total_results       parse_biorxiv_json
-   get_parsed_output       needs_pagination
+   get_parsed_output       next_cursor
    (src/fetchers/arxiv.py) prune_existing_csvs
                            (src/fetchers/biorxiv.py)
               │                         │
