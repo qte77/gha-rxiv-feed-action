@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] - 2027-01-02
+
 ### Changed
 
 - `.github/dependabot.yml`: version updates once a month instead of once a week, one PR per ecosystem, major versions included
