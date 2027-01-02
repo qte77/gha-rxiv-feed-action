@@ -35,10 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   backfill them (#316).
 - arXiv: before writing to a week file with the header from before v0.4.0 (`Published`, `ID`,
   `Categories`), the action now renames its columns to `Date`, `DOI`, `Category`, as
-  `scripts/migrate_csv_schema.py` does. With `INCLUDE_CITATIONS` turned on, such a file then gets
-  the citation columns, and every line has 12 cells; before, new rows had 12 cells under a
-  9-column header. Week files the run does not write to keep the old header until you run the
-  script (#297).
+  `scripts/migrate_csv_schema.py` does, and cuts `Date` in existing rows to its first 10
+  characters (`2026-12-07T10:00:00Z` becomes `2026-12-07`). With `INCLUDE_CITATIONS` turned on,
+  such a file then gets the citation columns, and every line has 12 cells; before, new rows had 12
+  cells under a 9-column header. Widening a header now pads each row up to the new width, so rows
+  an earlier run added with 12 cells keep 12 instead of getting 15. Week files the run does not
+  write to keep the old header until you run the script (#297).
 
 ---
 

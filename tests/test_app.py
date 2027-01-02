@@ -219,7 +219,34 @@ def test_run_arxiv_warns_when_the_page_cap_cuts_the_window(
     assert ("::warning title=arXiv page cap reached::" in capsys.readouterr().out) is warns
 
 
-def test_run_arxiv_with_citations_renames_an_old_header_before_widening(tmp_path):
+_OLD_ARXIV_HEADER = ["Published", "ISOWeek", "Updated", "ID", "Version", "Title", "Categories"]
+_OLD_ARXIV_ROW = ["2026-12-07T10:00:00Z", "50", "", "2612.00000", "1", "Old", "cs.AI"]
+
+
+@pytest.mark.parametrize(
+    "old_rows",
+    [
+        pytest.param(
+            [[*_OLD_ARXIV_HEADER, "Authors", "Abstract"], [*_OLD_ARXIV_ROW, "", ""]],
+            id="9-columns",
+        ),
+        pytest.param([_OLD_ARXIV_HEADER, _OLD_ARXIV_ROW], id="7-columns"),
+        pytest.param(
+            [
+                [*_OLD_ARXIV_HEADER, "Authors", "Abstract"],
+                [*_OLD_ARXIV_ROW, "", ""],
+                # A row appended with citations before the fix: 12 cells under 9 columns.
+                ["2026-12-08", "50", "", "2612.00009", "1", "Hit", "cs.AI", "", "", "5", "6", "7"],
+            ],
+            id="already-hit-by-297",
+        ),
+        pytest.param(
+            [[*_OLD_ARXIV_HEADER, "Authors", "Abstract"], [*_OLD_ARXIV_ROW, "", ""], []],
+            id="blank-line",
+        ),
+    ],
+)
+def test_run_arxiv_with_citations_renames_an_old_header_before_widening(tmp_path, old_rows):
     """A week file with the pre-v0.4.0 header gets 12 cells on every line (#297)."""
     import csv
 
@@ -227,14 +254,8 @@ def test_run_arxiv_with_citations_renames_an_old_header_before_widening(tmp_path
 
     week = tmp_path / "2026" / "50.csv"
     week.parent.mkdir()
-    old = ["Published", "ISOWeek", "Updated", "ID", "Version", "Title", "Categories"]
     with week.open("w", newline="", encoding="UTF8") as f:
-        csv.writer(f).writerows(
-            [
-                [*old, "Authors", "Abstract"],
-                ["2026-12-07T10:00:00Z", "50", "", "2612.00000", "1", "Old", "cs.AI", "", ""],
-            ]
-        )
+        csv.writer(f).writerows(old_rows)
     responses = [_arxiv_page(1), _arxiv_page(1, ("2612.00001v1", "2026-12-08T10:00:00Z"))]
     counts = {"citation_count": 7, "reference_count": 3, "influential_count": 1}
 
@@ -243,9 +264,10 @@ def test_run_arxiv_with_citations_renames_an_old_header_before_widening(tmp_path
 
     rows = list(csv.reader(week.open(newline="", encoding="UTF8")))
     assert rows[0] == _ARXIV_HEADER + _ARXIV_CITATIONS_HEADER
-    assert [len(row) for row in rows] == [12, 12, 12]
-    assert rows[1][0] == "2026-12-07"
-    assert rows[2][3:5] == ["2612.00001", "1"]
+    assert [len(row) for row in rows] == [12] * (len(old_rows) + 1)
+    assert rows[1][:7] == ["2026-12-07", *_OLD_ARXIV_ROW[1:]]
+    assert rows[-1][3:5] == ["2612.00001", "1"]
+    assert rows[-1][9:] == ["7", "3", "1"]
 
 
 def test_cli_maps_an_incomplete_fetch_to_its_own_exit_code(capsys):

@@ -177,11 +177,12 @@ def upgrade_csv_header(out_file: str, new_header: list) -> bool:
         return False
     if old_header != new_header_list[: len(old_header)]:
         return False
-    pad = [""] * (len(new_header_list) - len(old_header))
+    width = len(new_header_list)
     with open(out_file, "w", newline="", encoding="UTF8") as f:
         _write_csv_row(f, new_header_list)
         for row in rows[1:]:
-            _write_csv_row(f, row + pad)
+            # Pad up to the header width, not by a fixed count (#297).
+            _write_csv_row(f, row + [""] * max(0, width - len(row)))
     return True
 
 
@@ -205,7 +206,8 @@ def rename_arxiv_columns(csv_path: str) -> bool:
         return False
     rows[0] = [_ARXIV_RENAMES.get(c, c) for c in rows[0]]
     for row in rows[1:]:
-        row[0] = row[0][:10]
+        if row:  # a blank line reads as an empty row
+            row[0] = row[0][:10]
     with open(csv_path, "w", newline="", encoding="UTF8") as f:
         for row in rows:
             _write_csv_row(f, row)
