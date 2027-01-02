@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   moves by the number of records each page holds and stops at the reported total or on an empty
   page. Weeks fetched before this fix are incomplete: run again with `DATE_FROM`/`DATE_TO` to
   backfill them (#316).
+- arXiv: before writing to a week file with the header from before v0.4.0 (`Published`, `ID`,
+  `Categories`), the action now renames its columns to `Date`, `DOI`, `Category`, as
+  `scripts/migrate_csv_schema.py` does. With `INCLUDE_CITATIONS` turned on, such a file then gets
+  the citation columns, and every line has 12 cells; before, new rows had 12 cells under a
+  9-column header. Week files the run does not write to keep the old header until you run the
+  script (#297).
 
 ---
 
