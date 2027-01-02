@@ -29,6 +29,7 @@ from src.fetchers.common import (
     filter_new_rows,
     get_api_response,
     load_all_existing_ids,
+    rename_arxiv_columns,
     seed_week_stub,
     write_file,
 )
@@ -290,6 +291,8 @@ def _run_arxiv(
                 for row in new_rows
             ]
         year_dir = f"{out_dir}/{year}"
+        # A pre-v0.4.0 header is not a prefix of the current one, so it would not be widened (#297).
+        rename_arxiv_columns(f"{year_dir}/{week}.csv")
         write_file(new_rows, str(week), year_dir, header, dedup_cols=(3, 4))
         existing_ids.update((row[3], str(row[4])) for row in new_rows)
         total_new += len(new_rows)

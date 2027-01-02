@@ -177,11 +177,40 @@ def upgrade_csv_header(out_file: str, new_header: list) -> bool:
         return False
     if old_header != new_header_list[: len(old_header)]:
         return False
-    pad = [""] * (len(new_header_list) - len(old_header))
+    width = len(new_header_list)
     with open(out_file, "w", newline="", encoding="UTF8") as f:
         _write_csv_row(f, new_header_list)
         for row in rows[1:]:
-            _write_csv_row(f, row + pad)
+            # Pad up to the header width, not by a fixed count (#297).
+            _write_csv_row(f, row + [""] * max(0, width - len(row)))
+    return True
+
+
+_ARXIV_RENAMES = {"Published": "Date", "ID": "DOI", "Categories": "Category"}
+
+
+def rename_arxiv_columns(csv_path: str) -> bool:
+    """Rename arXiv ``Published``/``ID``/``Categories`` to ``Date``/``DOI``/``Category`` (#107).
+
+    ``Date`` keeps the first 10 characters of ``Published``. Only files whose
+    column 1 is ``ISOWeek`` are touched; the legacy ``Weekday`` files keep their
+    own schema. Returns False when nothing changed or the file is missing, so a
+    re-run is a no-op. Run it before :func:`upgrade_csv_header`, which widens
+    only a header that is a prefix of the new one (#297).
+    """
+    if not exists(csv_path):
+        return False
+    with open(csv_path, newline="", encoding="UTF8") as f:
+        rows = list(csv.reader(f))
+    if not rows or rows[0][:2] != ["Published", "ISOWeek"]:
+        return False
+    rows[0] = [_ARXIV_RENAMES.get(c, c) for c in rows[0]]
+    for row in rows[1:]:
+        if row:  # a blank line reads as an empty row
+            row[0] = row[0][:10]
+    with open(csv_path, "w", newline="", encoding="UTF8") as f:
+        for row in rows:
+            _write_csv_row(f, row)
     return True
 
 

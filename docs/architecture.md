@@ -42,7 +42,8 @@ How a single weekly run flows from cron trigger to merged data PR.
    (get_api_response  scrub_newlines
     _validate_url     load_all_existing_ids
     filter_new_rows   write_file
-    upgrade_csv_header _write_csv_row)
+    upgrade_csv_header _write_csv_row
+    rename_arxiv_columns)
                         │
                         ▼
                  ./data/<server>/<year>/<isoweek>.csv
